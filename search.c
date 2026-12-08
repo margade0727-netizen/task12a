@@ -56,32 +56,58 @@ int search_all(const unsigned char *text, size_t n,
 // size_t m -- pattern-iin urt (number of characters/bytes)
 // match_fn emit -- pattern oldoh burd duudah callback function
 // void *context -- emit callback function-d nemelt medeelel/data damjuulah pointer
-{
-    if (text == NULL || text == NULL || pattern == NULL || n == 0 || 
-        emit == NULL){
-        return SEARCH_BAD_ARGUMENT; //SEARCH_BAD_ARGUMENT = 2;
-    }
-    if (m < n){
-        return SEARCH_NOT_IMPLEMENTED; // SEARCH_NOT_IMPLEMENTED == 4;
-    }
-    //if (n < m){
-    //    return SEARCH_OK; //SEARCH_OK == 0,
-    //}
+//enum {
+//SEARCH_OK = 0,
+// SEARCH_NO_MEMORY = 1,
+//  SEARCH_BAD_ARGUMENT = 2,
+//SEARCH_OUTPUT_ERROR = 3,
+//  SEARCH_NOT_IMPLEMENTED = 4
+//};
 
-    //size_t *dfa = size_t *dfa = malloc(256 * m * sizeof(*dfa));
+{
+    if (pattern == NULL || emit == NULL || m == 0 ||
+        (n > 0 && text == NULL)) {
+        return SEARCH_BAD_ARGUMENT; 
+    }
+
+    // Text pattern-aas bogino bol oldts baihgui.
+    if (n < m) {
+        return SEARCH_OK;
+    }
+
+    // hangalttai memory bnu gyuyu shalgana.
+    if (m > SIZE_MAX / KMP_ALPHABET / sizeof(size_t)) {
+        return SEARCH_NO_MEMORY;
+    }
+
     size_t *dfa = malloc(KMP_ALPHABET * m * sizeof(*dfa));
+
+    if (dfa == NULL) {
+        return SEARCH_NO_MEMORY;
+    }
+
     size_t state = 0;
-    size_t restart = NULL;    
+    size_t restart = 0;
+
     kmp_build_dfa(pattern, m, dfa, &restart);
 
     for (size_t i = 0; i < n; ++i) {
+
         if (state == m - 1 && text[i] == pattern[m - 1]) {
+
             if (emit(i + 1 - m, context) != 0) {
-                break;
+                free(dfa);
+                return SEARCH_OUTPUT_ERROR;
             }
+
             state = restart;
-        } else {
+        }
+        else {
             state = dfa[(size_t)text[i] * m + state];
         }
     }
+
+    free(dfa);
+
+    return SEARCH_OK;
 }
