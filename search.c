@@ -64,8 +64,24 @@ int search_all(const unsigned char *text, size_t n,
     if (m < n){
         return SEARCH_NOT_IMPLEMENTED; // SEARCH_NOT_IMPLEMENTED == 4;
     }
-    if (n < m){
-        return SEARCH_OK; //SEARCH_OK == 0,
-    }
+    //if (n < m){
+    //    return SEARCH_OK; //SEARCH_OK == 0,
+    //}
 
+    //size_t *dfa = size_t *dfa = malloc(256 * m * sizeof(*dfa));
+    size_t *dfa = malloc(KMP_ALPHABET * m * sizeof(*dfa));
+    size_t state = 0;
+    size_t restart = NULL;    
+    kmp_build_dfa(pattern, m, dfa, &restart);
+
+    for (size_t i = 0; i < n; ++i) {
+        if (state == m - 1 && text[i] == pattern[m - 1]) {
+            if (emit(i + 1 - m, context) != 0) {
+                break;
+            }
+            state = restart;
+        } else {
+            state = dfa[(size_t)text[i] * m + state];
+        }
+    }
 }
