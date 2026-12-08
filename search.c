@@ -27,7 +27,7 @@ void kmp_build_dfa(const unsigned char *pattern, size_t m, size_t *dfa,
         }
         
         dfa[pattern[j] * m + j] = j + 1; //j ni odoogin state buyu heden char taarsnig ni ilerhiilne
-        
+
 
         x = dfa[pattern[j] * m + x];
     }
@@ -49,12 +49,23 @@ void kmp_build_dfa(const unsigned char *pattern, size_t m, size_t *dfa,
 int search_all(const unsigned char *text, size_t n,
                const unsigned char *pattern, size_t m,
                match_fn emit, void *context)
+// input tailbaaaaaar:                 : dumbass ...
+// const unsigned char *text -- haih gej bui undsen text/string
+// size_t n -- undsen text-iin urt (number of characters/bytes)
+// const unsigned char *pattern -- text dotor haih gej bui pattern/string
+// size_t m -- pattern-iin urt (number of characters/bytes)
+// match_fn emit -- pattern oldoh burd duudah callback function
+// void *context -- emit callback function-d nemelt medeelel/data damjuulah pointer
 {
-    (void)text;
-    (void)n;
-    (void)pattern;
-    (void)m;
-    (void)emit;
-    (void)context;
-    return SEARCH_NOT_IMPLEMENTED;
+    if (text == NULL || text == NULL || pattern == NULL || n == 0 || 
+        emit == NULL){
+        return SEARCH_BAD_ARGUMENT; //SEARCH_BAD_ARGUMENT = 2;
+    }
+    if (m < n){
+        return SEARCH_NOT_IMPLEMENTED; // SEARCH_NOT_IMPLEMENTED == 4;
+    }
+    if (n < m){
+        return SEARCH_OK; //SEARCH_OK == 0,
+    }
+
 }
