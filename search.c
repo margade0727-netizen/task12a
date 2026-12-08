@@ -10,14 +10,29 @@
 void kmp_build_dfa(const unsigned char *pattern, size_t m, size_t *dfa,
                    size_t *restart)
 {
-    (void)pattern;
     for (size_t c = 0; c < KMP_ALPHABET; ++c)
         for (size_t j = 0; j < m; ++j)
             dfa[c * m + j] = 0;
+
     *restart = 0;
     /* TODO: дээрх эхлүүлэлтийг гүйцээ. */
-}
+    dfa[pattern[0] * m + 0] = 1;
+    //pattern[0] || ehnii oron taarval state 1;
+    size_t x = 0;
+    //x var == shadow state; || faildchul heden char urtaar dragin ehlelee hiihe ilerhiilne
+    for (size_t j = 1; j < m; ++j) { //patternii urt || m udaa loopleed
+        for (size_t c = 0; c < KMP_ALPHABET; ++c) { //bolomjit 250 chartai tulgana
+            dfa[c * m + j] = dfa[c * m + x]; //dfa[pattern[0] * m + 0] = 1;-iin achaar taarval state
+            //1 bolood busad ni 0 hevere huulagdah ystoi.
+        }
+        
+        dfa[pattern[j] * m + j] = j + 1; //j ni odoogin state buyu heden char taarsnig ni ilerhiilne
+        
 
+        x = dfa[pattern[j] * m + x];
+    }
+    *restart = x;
+}
 /* TODO 2: DFA ашиглан бүх олдцыг хай.
  *
  * - search.h дахь оролт болон буцаах утгын гэрээг мөрдөнө.
